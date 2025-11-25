@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexus Lab Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        /* Default Fallbacks (Carbon Theme) */
+        --nexus-primary: #4285F4;
+        --nexus-bg: #161616;
+        --nexus-surface: #262626;
+        --nexus-border: #393939;
+        --nexus-text: #f4f4f4;
+        --nexus-text-muted: #a1a1a1;
+      }
+
+      body {
+        font-family: 'JetBrains Mono', monospace;
+        background-color: var(--nexus-bg);
+        color: var(--nexus-text);
+      }
+      /* Custom Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--nexus-bg);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--nexus-border);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--nexus-primary);
+      }
+    </style>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              google: {
+                blue: 'var(--nexus-primary)',
+                red: '#EA4335',
+                yellow: '#FBBC05',
+                green: '#34A853',
+              },
+              carbon: {
+                gray100: 'var(--nexus-bg)',       /* Main Background */
+                gray90: 'var(--nexus-surface)',   /* Card/Sidebar Surface */
+                gray80: 'var(--nexus-border)',    /* Borders */
+                gray10: 'var(--nexus-text)',      /* Main Text */
+                gray60: 'var(--nexus-text-muted)' /* Muted Text */
+              }
+            },
+            fontFamily: {
+              mono: ['"JetBrains Mono"', 'monospace'],
+            }
+          }
+        }
+      }
+    </script>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "@dnd-kit/core": "https://aistudiocdn.com/@dnd-kit/core@^6.3.1",
+    "recharts": "https://aistudiocdn.com/recharts@^3.5.0",
+    "@dnd-kit/utilities": "https://aistudiocdn.com/@dnd-kit/utilities@^3.2.2",
+    "react-markdown": "https://aistudiocdn.com/react-markdown@^10.1.0",
+    "@dnd-kit/sortable": "https://aistudiocdn.com/@dnd-kit/sortable@^10.0.0"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+  <body>
+    <div id="root"></div>
+  <script type="module" src="/index.tsx"></script>
+</body>
+</html>

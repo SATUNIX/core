@@ -1,0 +1,125 @@
+# Developer Handoff & Implementation Plan  
+**Project: CORE Lab Dashboard (Migration to Client-Server Architecture)**  
+**Goal:** Production-ready, secure, stateful, and fully Docker-deployable.
+
+---
+
+## 1. Architecture Overhaul (Backend)
+
+The current application relies on `localStorage` and client-side logic. A dedicated backend API is required to handle persistence, authentication, RBAC, and secure proxying.
+
+**Recommended Stack:**  
+Node.js (Express or Fastify) + TypeScript + SQLite (default) / PostgreSQL (optional)
+
+### A. API Implementation Requirements
+
+Create a REST API with the following endpoints to replace `services/storageService.ts`:
+
+#### Auth Routes
+| Method | Route             | Description                                      |
+|--------|------------------|--------------------------------------------------|
+| POST   | /api/auth/login  | Validates credentials and returns JWT (HttpOnly) |
+| POST   | /api/auth/logout | Clears session cookies                           |
+| GET    | /api/auth/me     | Returns current user profile + role (RBAC)       |
+
+#### Dashboard Routes
+| Method | Route                     | Description                          |
+|--------|---------------------------|--------------------------------------|
+| GET    | /api/dashboard            | Load full dashboard state            |
+| POST   | /api/dashboard            | Save full state (Admin only)         |
+| PATCH  | /api/dashboard/widgets/:id| Granular widget updates              |
+
+#### Proxy Routes (Critical for CORS & security)
+| Method | Route        | Description |
+|--------|-------------|-------------|
+| POST   | /api/proxy  | Accepts `{ url, method, headers, body }`, server performs request, returns response. |
+
+#### AI Routes
+| Method | Route        | Description |
+|--------|-------------|-------------|
+| POST   | /api/ai/chat | Accepts prompt/history. Server injects API key from backend ENV and calls OpenAI/Gemini. |
+
+---
+
+### B. Database Schema
+
+Replace the JSON structure in `storageService` with persistent storage:
+
+**Users**
+| id | username | password_hash (Argon2) | role |
+
+**Dashboards/Pages**
+| id | name | roles_allowed | widgets (JSONB) |
+
+**WidgetData**
+| id | dashboard_id | type | config (JSONB) | position (x,y,w,h) |
+
+---
+
+## 2. Frontend Refactoring
+
+React must be decoupled from browser `localStorage` and connected to the new backend.
+
+### A. Cleanup & Separation
+- Remove `services/storageService.ts` (mock DB layer)
+- Remove `services/geminiService.ts` (client-side AI calls)
+- Create `services/api.ts` — centralized Axios/Fetch wrapper
+- Use TanStack Query (React Query) or Zustand for server state sync and caching
+
+_Current useState as a global store will not scale with database-backed persistence._
+
+---
+
+### B. Security Fixes
+- **Strip Secrets:** Remove API key fields from the UI (aiApiKey, authToken)
+  - Secrets must be stored in backend ENV or a secure Admin UI
+- **XSS Prevention:** `allowUnsafeEval` is highly risky
+  - Move code transformation to a backend sandbox (`vm2`) if possible
+  - If retained on client, require explicit warning modal
+
+---
+
+## 3. DevOps & Deployment
+
+### A. Docker Structure
+
+Create `docker-compose.yml` defining:
+
+#### 1. Client (Frontend)
+- Multi-stage Dockerfile (`npm run build` → Nginx static hosting)
+- Nginx config must reverse-proxy `/api/*` routes to backend container
+
+#### 2. Server (Backend)
+- Node.js Alpine image
+- Persistent volume for `/data` (SQLite)
+- ENV variables: `JWT_SECRET`, `OPENAI_API_KEY`, `GEMINI_API_KEY`, `PORT`
+
+---
+
+### B. Production-Ready Checklist
+- Rate limiting on `/api/auth` and `/api/proxy`
+- CSRF protection when using cookies
+- Structured logging (e.g., Pino/Winston)
+- `/health` endpoints for client and server
+
+---
+
+## 4. UI / UX Cleanup Tasks
+
+- **Z-Index Management:** Move z-indexes to Tailwind config or global variables
+- **Mobile Layout:** Create alternative “Stack Mode” for mobile (no infinite canvas)
+- **Draggable Constraints:** Add bounding box constraints to prevent obstruction of UI chrome
+
+---
+
+## Summary of Next Steps
+
+| Step | Task |
+|------|------|
+| 1 | Initialize backend repo (`npm init`, install Express/Fastify) |
+| 2 | Scaffold database with SQLite using Prisma or TypeORM |
+| 3 | Replace frontend storage calls with backend API calls |
+| 4 | Write Dockerfile + docker-compose |
+| 5 | Move secrets to backend `.env` and remove from UI |
+
+---
